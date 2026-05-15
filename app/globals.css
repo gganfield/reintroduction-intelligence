@@ -1,26 +1,659 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #080808;
+  color: #d0d0d0;
+  font-family: Georgia, serif;
+  min-height: 100vh;
+  padding-bottom: 100px;
+}
+
+.header {
+  padding: 22px 20px 14px;
+  border-bottom: 1px solid #141414;
+  text-align: center;
+}
+.header-label {
+  font-family: "Courier New", monospace;
+  font-size: 9px;
+  letter-spacing: 0.4em;
+  color: #2a2a2a;
+  margin-bottom: 7px;
+}
+.header h1 {
+  font-size: clamp(17px, 4vw, 24px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #f0f0f0;
+  margin-bottom: 4px;
+}
+.header-stats {
+  font-family: "Courier New", monospace;
+  font-size: 8px;
+  color: #252525;
+  letter-spacing: 0.2em;
+}
+
+.tabs {
+  display: flex;
+  overflow-x: auto;
+  border-bottom: 1px solid #111;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+.tab-btn {
+  flex: 1 0 auto;
+  padding: 11px 10px;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: #333;
+  cursor: pointer;
+  font-family: "Courier New", monospace;
+  font-size: 8px;
+  letter-spacing: 0.15em;
+  font-weight: 400;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.tab-btn.active {
+  color: #fbbf24;
+  border-bottom-color: #d97706;
+  font-weight: 700;
+}
+
+.content {
+  max-width: 660px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+.home-hero {
+  min-height: 62vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 38px 0 24px;
+  border-bottom: 1px solid #111;
+}
+.hero-label {
+  font-family: "Courier New", monospace;
+  font-size: 9px;
+  letter-spacing: 0.35em;
+  color: #d97706;
+  margin-bottom: 12px;
+}
+.home-hero h2 {
+  color: #f0f0f0;
+  font-size: clamp(30px, 12vw, 58px);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  margin-bottom: 14px;
+}
+.hero-copy {
+  color: #8f8f8f;
+  font-size: 15px;
+  line-height: 1.65;
+  max-width: 520px;
+}
+.hero-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 24px;
+}
+.hero-btn {
+  padding: 16px 12px;
+  border-radius: 6px;
+  border: 1px solid #2a2a2a;
+  background: #0f0f0f;
+  color: #f0f0f0;
+  font-family: "Courier New", monospace;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  font-weight: 700;
+  cursor: pointer;
+}
+.hero-btn.primary {
+  background: #d97706;
+  border-color: #d97706;
+  color: #fff;
+}
+
+.home-status {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 18px 0;
+}
+.status-box {
+  border-left: 1px solid #2a2a2a;
+  padding-left: 12px;
+}
+.status-label {
+  font-family: "Courier New", monospace;
+  font-size: 8px;
+  letter-spacing: 0.25em;
+  color: #444;
+  margin-bottom: 6px;
+}
+.status-value {
+  color: #b8b8b8;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.phase-roadmap {
+  padding: 12px 0 28px;
+  display: grid;
+  gap: 12px;
+}
+.phase-card {
+  border-left: 2px solid var(--phase-color);
+  padding: 0 0 0 13px;
+}
+.phase-card-toggle {
+  width: 100%;
+  padding: 12px 0;
+  background: none;
+  border: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.phase-card-title {
+  color: #f0f0f0;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+  margin-bottom: 4px;
+}
+.phase-card-days {
+  font-family: "Courier New", monospace;
+  font-size: 8px;
+  letter-spacing: 0.25em;
+  color: var(--phase-color);
+  margin-bottom: 8px;
+}
+.phase-card-body {
+  color: #8f8f8f;
+  font-size: 13px;
+  line-height: 1.65;
+}
+.phase-card-status {
+  font-family: "Courier New", monospace;
+  font-size: 8px;
+  letter-spacing: 0.18em;
+  color: #444;
+  margin-top: 8px;
+}
+.phase-card-content {
+  display: none;
+  padding: 0 0 16px;
+}
+.phase-card.open .phase-card-content {
+  display: grid;
+  gap: 12px;
+}
+.phase-detail {
+  border-left: 1px solid #1c1c1c;
+  padding-left: 11px;
+}
+.phase-detail-title {
+  font-family: "Courier New", monospace;
+  font-size: 8px;
+  letter-spacing: 0.28em;
+  color: var(--phase-color);
+  margin-bottom: 7px;
+}
+.phase-detail-body,
+.phase-detail li {
+  color: #929292;
+  font-size: 13px;
+  line-height: 1.65;
+}
+.phase-detail ul {
+  list-style: none;
+  display: grid;
+  gap: 7px;
+}
+
+label.field-label {
+  display: block;
+  font-family: "Courier New", monospace;
+  font-size: 8px;
+  letter-spacing: 0.35em;
+  color: #484848;
+  margin-bottom: 6px;
+  margin-top: 14px;
+  text-transform: uppercase;
+}
+input,
+select,
+textarea {
+  width: 100%;
+  background: #111;
+  border: 1px solid #1e1e1e;
+  border-radius: 6px;
+  padding: 10px 12px;
+  color: #d0d0d0;
+  font-size: 13px;
+  font-family: Georgia, serif;
+  outline: none;
+}
+textarea {
+  resize: vertical;
+}
+select {
+  cursor: pointer;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.microcopy {
+  font-size: 12px;
+  color: #444;
+  margin-bottom: 12px;
+  line-height: 1.55;
+}
+.kicker {
+  font-family: "Courier New", monospace;
+  font-size: 9px;
+  letter-spacing: 0.3em;
+  color: #d97706;
+  margin-top: 16px;
+  margin-bottom: 4px;
+}
+.btn-primary {
+  width: 100%;
+  margin-top: 20px;
+  margin-bottom: 32px;
+  padding: 13px;
+  background: #d97706;
+  border: none;
+  border-radius: 6px;
+  color: #fff;
+  font-family: "Courier New", monospace;
+  font-size: 11px;
+  letter-spacing: 0.25em;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+.btn-primary:hover {
+  background: #b45309;
+}
+.btn-primary.saved {
+  background: #166534;
+}
+.btn-save {
+  flex: 2;
+  padding: 12px;
+  background: #d97706;
+  border: none;
+  border-radius: 6px;
+  color: #fff;
+  font-family: "Courier New", monospace;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn-delete,
+.btn-ghost {
+  flex: 1;
+  padding: 12px;
+  background: none;
+  border: 1px solid #2a2a2a;
+  border-radius: 6px;
+  color: #555;
+  font-family: "Courier New", monospace;
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  cursor: pointer;
+}
+.filter-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 16px 0 18px;
+}
+.filter-bar .field-label {
+  margin-top: 0;
+}
+.entry {
+  padding-left: 14px;
+  margin-bottom: 20px;
+}
+.entry-meta {
+  font-family: "Courier New", monospace;
+  font-size: 8px;
+  color: #3a3a3a;
+  letter-spacing: 0.2em;
+  margin-bottom: 4px;
+}
+.entry-foods {
+  font-size: 13px;
+  color: #b8b8b8;
+  line-height: 1.5;
+}
+.entry-badges {
+  display: flex;
+  gap: 10px;
+  margin-top: 5px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.badge {
+  font-family: "Courier New", monospace;
+  font-size: 8px;
+}
+.entry-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.entry-header-main {
+  flex: 1;
+  min-width: 0;
+  display: block;
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+}
+.btn-edit {
+  margin-left: 10px;
+  padding: 5px 10px;
+  background: none;
+  border: 1px solid #222;
+  border-radius: 4px;
+  color: #555;
+  font-family: "Courier New", monospace;
+  font-size: 8px;
+  letter-spacing: 0.15em;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.btn-edit.cancel {
+  border-color: #444;
+  color: #888;
+}
+.detail {
+  margin-top: 10px;
+  color: #6b6b6b;
+  font-size: 12px;
+  line-height: 1.65;
+}
+.detail strong {
+  color: #989898;
+  font-weight: 400;
+}
+.edit-form {
+  margin-top: 14px;
+  padding: 14px;
+  background: #0a0a0a;
+  border-radius: 6px;
+}
+.edit-form-title,
+.summary-group-title {
+  font-family: "Courier New", monospace;
+  font-size: 9px;
+  letter-spacing: 0.3em;
+  color: #d97706;
+  margin-bottom: 12px;
+}
+.edit-form .btn-row,
+.summary-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+.urgency-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+}
+.urgency-row input[type="range"] {
+  flex: 1;
+  accent-color: #d97706;
+}
+.urgency-val {
+  font-family: "Courier New", monospace;
+  font-size: 14px;
+  color: #fbbf24;
+  min-width: 20px;
+}
+.empty-state {
+  text-align: center;
+  color: #2a2a2a;
+  padding: 44px 0;
+  font-family: "Courier New", monospace;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+}
+.panel {
+  display: none;
+  padding-top: 8px;
+}
+.panel.active {
+  display: block;
+}
+.insight-section {
+  padding: 18px 0;
+  border-bottom: 1px solid #0f0f0f;
+}
+.food-list {
+  display: grid;
+  gap: 12px;
+}
+.food-group {
+  border-left: 1px solid #2a2a2a;
+  padding-left: 12px;
+}
+.food-group-name {
+  font-family: "Courier New", monospace;
+  font-size: 8px;
+  letter-spacing: 0.25em;
+  margin-bottom: 5px;
+}
+.food-group-items {
+  color: #8f8f8f;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.pattern-card {
+  padding: 13px 0 13px 13px;
+  border-left: 2px solid #d97706;
+  margin-bottom: 14px;
+}
+.pattern-body {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #b8b8b8;
+}
+.pattern-meta {
+  font-family: "Courier New", monospace;
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  color: #3a3a3a;
+  margin-top: 5px;
+}
+.summary-box {
+  width: 100%;
+  min-height: 360px;
+  margin-top: 14px;
+  color: #c8c8c8;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+.protocol-toolbar {
+  padding: 18px 0;
+  border-bottom: 1px solid #111;
+}
+.protocol-progress {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.week-panel {
+  border-bottom: 1px solid #111;
+}
+.week-header {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 24px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 14px 0;
+  background: none;
+  border: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+div.week-header {
+  outline: none;
+}
+.week-header input,
+.day-item input {
+  width: 18px;
+  height: 18px;
+  accent-color: #d97706;
+}
+.week-name {
+  color: #b8b8b8;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.week-meta {
+  font-family: "Courier New", monospace;
+  font-size: 8px;
+  letter-spacing: 0.18em;
+  color: #444;
+  margin-top: 4px;
+}
+.week-status {
+  font-family: "Courier New", monospace;
+  font-size: 8px;
+  letter-spacing: 0.16em;
+  color: #555;
+  white-space: nowrap;
+}
+.week-panel.current .week-name {
+  color: #fbbf24;
+}
+.week-days {
+  display: none;
+  padding: 0 0 14px 34px;
+}
+.week-panel.open .week-days {
+  display: grid;
+  gap: 10px;
+}
+.day-item {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 10px;
+  align-items: start;
+  margin: 0;
+  padding: 8px 0;
+  text-transform: none;
+  letter-spacing: 0;
+  cursor: pointer;
+}
+.day-title {
+  color: #a8a8a8;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.day-note {
+  color: #555;
+  font-size: 12px;
+  line-height: 1.55;
+  margin-top: 3px;
+}
+.day-item.current .day-title {
+  color: #fbbf24;
+}
+.protocol-section {
+  padding: 18px 0;
+  border-bottom: 1px solid #111;
+}
+.protocol-section-title {
+  font-family: "Courier New", monospace;
+  font-size: 9px;
+  letter-spacing: 0.3em;
+  color: #d97706;
+  margin-bottom: 10px;
+}
+.protocol-section p,
+.protocol-section li {
+  color: #929292;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.protocol-section ul {
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+.footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #080808;
+  border-top: 1px solid #111;
+  padding: 9px 20px;
+  display: flex;
+  justify-content: space-between;
+}
+.footer span {
+  font-family: "Courier New", monospace;
+  font-size: 8px;
+  color: #1a1a1a;
+  letter-spacing: 0.2em;
+}
+
+@media (max-width: 520px) {
+  .grid-2,
+  .grid-3,
+  .filter-bar,
+  .hero-actions,
+  .home-status {
+    grid-template-columns: 1fr;
+  }
+  .tab-btn {
+    font-size: 7px;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  .week-header {
+    grid-template-columns: 24px 1fr;
+  }
+  .week-status {
+    grid-column: 2;
+  }
 }
