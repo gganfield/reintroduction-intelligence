@@ -1,4 +1,11 @@
-export type TabId = "home" | "protocol" | "log" | "history" | "insights" | "export";
+export type TabId =
+  | "home"
+  | "roadmap"
+  | "protocol"
+  | "log"
+  | "history"
+  | "insights"
+  | "export";
 
 export interface Entry {
   id: number;

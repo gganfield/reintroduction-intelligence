@@ -1,17 +1,31 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Fraunces } from "next/font/google";
 import "./globals.css";
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const geistSans = Geist({
+  variable: "--font-sans",
   subsets: ["latin"],
+  display: "swap",
+});
+
+const geistMono = Geist_Mono({
+  variable: "--font-mono",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const fraunces = Fraunces({
+  variable: "--font-display",
+  subsets: ["latin"],
+  axes: ["opsz", "SOFT", "WONK"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Elimination Reintroduction Intelligence",
+  title: "Reintroduction Intelligence",
   description:
-    "Protocol roadmap, meal tracker, and insights for phased food reintroduction.",
+    "A daily-driver food reintroduction tracker. Roadmap, meal log, biometrics, and pattern intelligence for phased food trials.",
 };
 
 export default function RootLayout({
@@ -20,8 +34,11 @@ export default function RootLayout({
   children: ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${geistMono.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html
+      lang="en"
+      className={`${geistSans.variable} ${geistMono.variable} ${fraunces.variable} h-full antialiased`}
+    >
+      <body className="min-h-full bg-canvas text-ink-primary">{children}</body>
     </html>
   );
 }

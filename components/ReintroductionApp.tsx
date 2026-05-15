@@ -1,46 +1,56 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import {
+  BookText,
+  Compass,
+  Download,
+  History as HistoryIcon,
+  LayoutDashboard,
+  ListChecks,
+  Sparkles,
+} from "lucide-react";
 import type { Entry, TabId } from "@/lib/types";
+import { PROGRAM_PHASES, PROTOCOL_WEEKS } from "@/lib/data";
 import {
-  PROGRAM_PHASES,
-  PROTOCOL_WEEKS,
-} from "@/lib/data";
-import {
-  saveEntries,
-  saveProtocolProgress,
   loadEntries,
   loadProtocolProgress,
+  saveEntries,
+  saveProtocolProgress,
 } from "@/lib/storage";
 import { todayString } from "@/lib/utils";
-import { ExportPanel } from "./reintro/ExportPanel";
-import { HistoryPanel } from "./reintro/HistoryPanel";
-import { HomePanel } from "./reintro/HomePanel";
-import { InsightsPanel } from "./reintro/InsightsPanel";
-import { LogPanel } from "./reintro/LogPanel";
-import { ProtocolContextSections } from "./reintro/ProtocolContextSections";
-import { ProtocolPanel } from "./reintro/ProtocolPanel";
-
-const TABS: { id: TabId; label: string }[] = [
-  { id: "home", label: "HOME" },
-  { id: "protocol", label: "PROTOCOL" },
-  { id: "log", label: "TRACKER" },
-  { id: "history", label: "HISTORY" },
-  { id: "insights", label: "INSIGHTS" },
-  { id: "export", label: "EXPORT" },
-];
+import { AppShell, type NavItem } from "./reintro/shell/AppShell";
+import { ToastProvider, useToast } from "./reintro/ui/Toast";
+import { DashboardPanel } from "./reintro/panels/DashboardPanel";
+import { RoadmapPanel } from "./reintro/panels/RoadmapPanel";
+import { ProtocolPanel } from "./reintro/panels/ProtocolPanel";
+import { LogPanel } from "./reintro/panels/LogPanel";
+import { HistoryPanel } from "./reintro/panels/HistoryPanel";
+import { InsightsPanel } from "./reintro/panels/InsightsPanel";
+import { ExportPanel } from "./reintro/panels/ExportPanel";
 
 export function ReintroductionApp() {
+  return (
+    <ToastProvider>
+      <Inner />
+    </ToastProvider>
+  );
+}
+
+function Inner() {
+  const toast = useToast();
   const [activeTab, setActiveTab] = useState<TabId>("home");
   const [hydrated, setHydrated] = useState(false);
   const [entries, setEntries] = useState<Entry[]>([]);
   const [progress, setProgress] = useState<Record<string, boolean>>({});
+
   const [openHomePhases, setOpenHomePhases] = useState<Set<string>>(
     () => new Set(["phase-1-reintro"]),
   );
   const [openProtocolWeeks, setOpenProtocolWeeks] = useState<Set<string>>(
     () => new Set(PROTOCOL_WEEKS.filter((w) => w.defaultOpen).map((w) => w.id)),
   );
+
   const [openId, setOpenId] = useState<number | null>(null);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editDraft, setEditDraft] = useState<Entry | null>(null);
@@ -76,12 +86,58 @@ export function ReintroductionApp() {
     saveProtocolProgress(progress);
   }, [progress, hydrated]);
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement | null)?.matches?.("input, textarea, select"))
+        return;
+      const k = e.key.toLowerCase();
+      if (k === "g") {
+        const handler = (e2: KeyboardEvent) => {
+          const k2 = e2.key.toLowerCase();
+          const map: Record<string, TabId> = {
+            d: "home",
+            r: "roadmap",
+            p: "protocol",
+            l: "log",
+            h: "history",
+            i: "insights",
+            e: "export",
+          };
+          if (map[k2]) {
+            e2.preventDefault();
+            setActiveTab(map[k2]);
+          }
+          window.removeEventListener("keydown", handler);
+        };
+        window.addEventListener("keydown", handler, { once: true });
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   const completed = entries.filter((e) => !e.pending);
   const pendingCount = entries.filter((e) => e.pending).length;
   const clearedCount = completed.filter((e) => e.verdict === "✅ Cleared").length;
-  const flaggedCount = completed.filter((e) => e.verdict === "❌ Flagged").length;
+  const flaggedCount = completed.filter(
+    (e) => e.verdict === "❌ Flagged",
+  ).length;
 
-  const historyTabLabel = pendingCount ? `HISTORY (${pendingCount})` : "HISTORY";
+  const NAV: NavItem[] = [
+    { id: "home", label: "Today", icon: LayoutDashboard, description: "Your daily dashboard" },
+    { id: "roadmap", label: "Roadmap", icon: Compass, description: "Four-phase program map" },
+    { id: "protocol", label: "Protocol", icon: ListChecks, description: "Phase 1 daily checklist" },
+    { id: "log", label: "Log", icon: BookText, description: "Capture a meal" },
+    {
+      id: "history",
+      label: "History",
+      icon: HistoryIcon,
+      description: "All entries with filters",
+      badge: pendingCount > 0 ? pendingCount : undefined,
+    },
+    { id: "insights", label: "Insights", icon: Sparkles, description: "Patterns & correlations" },
+    { id: "export", label: "Export", icon: Download, description: "Claude-ready summary" },
+  ];
 
   const logMeal = () => {
     if (!qFoods.trim() || !qCategory || !qFat || !qTime) return;
@@ -117,8 +173,20 @@ export function ReintroductionApp() {
     setQDay("");
     setQTime("");
     setLogSaved(true);
-    setTimeout(() => setLogSaved(false), 1600);
+    toast.success(
+      "Logged & pending response",
+      "Add the body response when you know — go to History to fill it in.",
+    );
+    setTimeout(() => setLogSaved(false), 2000);
     setActiveTab("history");
+  };
+
+  const useNow = () => {
+    const d = new Date();
+    setQDate(todayString());
+    setQTime(
+      `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`,
+    );
   };
 
   const toggleHomePhase = (phaseId: string) => {
@@ -129,6 +197,10 @@ export function ReintroductionApp() {
       return next;
     });
   };
+  const expandAllPhases = () => {
+    setOpenHomePhases(new Set(PROGRAM_PHASES.map((p) => p.id)));
+  };
+  const collapseAllPhases = () => setOpenHomePhases(new Set());
 
   const toggleWeek = (weekId: string) => {
     setOpenProtocolWeeks((prev) => {
@@ -155,119 +227,125 @@ export function ReintroductionApp() {
     setProgress((prev) => ({ ...prev, [dayId]: checked }));
   };
 
+  const goHistory = (id?: number) => {
+    if (id !== undefined) setOpenId(id);
+    setActiveTab("history");
+  };
+
   if (!hydrated) {
     return (
-      <div className="header">
-        <div className="header-label">LOADING</div>
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="font-mono text-[10px] uppercase tracking-[0.4em] text-amber-400 mb-2">
+            Loading
+          </div>
+          <div className="h-1 w-32 rounded-full overflow-hidden bg-white/5 mx-auto">
+            <div
+              className="h-full bg-gradient-to-r from-amber-400 to-amber-600 shimmer"
+              style={{ width: "60%" }}
+            />
+          </div>
+        </div>
       </div>
     );
   }
 
   return (
-    <>
-      <div className="header">
-        <div className="header-label">GARRETT — PHASE 1</div>
-        <h1>REINTRODUCTION INTELLIGENCE</h1>
-        <div className="header-stats">
-          {entries.length} TOTAL · {pendingCount} PENDING · {clearedCount} CLEARED ·{" "}
-          {flaggedCount} FLAGGED
-        </div>
-      </div>
-
-      <div className="tabs">
-        {TABS.map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            className={`tab-btn ${activeTab === tab.id ? "active" : ""}`}
-            onClick={() => setActiveTab(tab.id)}
-          >
-            {tab.id === "history" ? historyTabLabel : tab.label}
-          </button>
-        ))}
-      </div>
-
-      <div className="content">
-        <div className={`panel ${activeTab === "home" ? "active" : ""}`}>
-          <HomePanel
-            phases={PROGRAM_PHASES}
-            openIds={openHomePhases}
-            onTogglePhase={toggleHomePhase}
-            onProtocol={() => setActiveTab("protocol")}
-            onTracker={() => setActiveTab("log")}
-          />
-        </div>
-
-        <div className={`panel ${activeTab === "protocol" ? "active" : ""}`}>
-          <ProtocolPanel
-            weeks={PROTOCOL_WEEKS}
-            progress={progress}
-            openWeekIds={openProtocolWeeks}
-            onToggleWeek={toggleWeek}
-            onSetWeekDone={setWeekDone}
-            onToggleDay={toggleProtocolDay}
-          />
-          <ProtocolContextSections />
-        </div>
-
-        <div className={`panel ${activeTab === "log" ? "active" : ""}`}>
-          <LogPanel
-            qDate={qDate}
-            setQDate={setQDate}
-            qDay={qDay}
-            setQDay={setQDay}
-            qFoods={qFoods}
-            setQFoods={setQFoods}
-            qCategory={qCategory}
-            setQCategory={setQCategory}
-            qFat={qFat}
-            setQFat={setQFat}
-            qPrep={qPrep}
-            setQPrep={setQPrep}
-            qTime={qTime}
-            setQTime={setQTime}
-            qSleep={qSleep}
-            setQSleep={setQSleep}
-            qStress={qStress}
-            setQStress={setQStress}
-            qHrv={qHrv}
-            setQHrv={setQHrv}
-            logSaved={logSaved}
-            onSubmit={logMeal}
-          />
-        </div>
-
-        <div className={`panel ${activeTab === "history" ? "active" : ""}`}>
-          <HistoryPanel
-            entries={entries}
-            openId={openId}
-            onOpenIdChange={setOpenId}
-            editingId={editingId}
-            onEditingIdChange={setEditingId}
-            editDraft={editDraft}
-            onEditDraftChange={setEditDraft}
-            onSaveResponse={(saved) =>
-              setEntries((prev) => prev.map((e) => (e.id === saved.id ? saved : e)))
-            }
-            onDeleteEntry={(id) =>
-              setEntries((prev) => prev.filter((e) => e.id !== id))
-            }
-          />
-        </div>
-
-        <div className={`panel ${activeTab === "insights" ? "active" : ""}`}>
-          <InsightsPanel done={completed} />
-        </div>
-
-        <div className={`panel ${activeTab === "export" ? "active" : ""}`}>
-          <ExportPanel entries={entries} />
-        </div>
-      </div>
-
-      <div className="footer">
-        <span>LEADLOCKR</span>
-        <span>NO-GALLBLADDER AWARE</span>
-      </div>
-    </>
+    <AppShell
+      active={activeTab}
+      onChange={setActiveTab}
+      items={NAV}
+      totalEntries={entries.length}
+      pendingCount={pendingCount}
+      clearedCount={clearedCount}
+      flaggedCount={flaggedCount}
+    >
+      {activeTab === "home" ? (
+        <DashboardPanel
+          entries={entries}
+          phases={PROGRAM_PHASES}
+          weeks={PROTOCOL_WEEKS}
+          progress={progress}
+          goToLog={() => setActiveTab("log")}
+          goToProtocol={() => setActiveTab("protocol")}
+          goToHistory={goHistory}
+          goToInsights={() => setActiveTab("insights")}
+        />
+      ) : null}
+      {activeTab === "roadmap" ? (
+        <RoadmapPanel
+          phases={PROGRAM_PHASES}
+          openIds={openHomePhases}
+          onTogglePhase={toggleHomePhase}
+          onExpandAll={expandAllPhases}
+          onCollapseAll={collapseAllPhases}
+        />
+      ) : null}
+      {activeTab === "protocol" ? (
+        <ProtocolPanel
+          weeks={PROTOCOL_WEEKS}
+          progress={progress}
+          openWeekIds={openProtocolWeeks}
+          onToggleWeek={toggleWeek}
+          onSetWeekDone={setWeekDone}
+          onToggleDay={toggleProtocolDay}
+        />
+      ) : null}
+      {activeTab === "log" ? (
+        <LogPanel
+          qDate={qDate}
+          setQDate={setQDate}
+          qDay={qDay}
+          setQDay={setQDay}
+          qFoods={qFoods}
+          setQFoods={setQFoods}
+          qCategory={qCategory}
+          setQCategory={setQCategory}
+          qFat={qFat}
+          setQFat={setQFat}
+          qPrep={qPrep}
+          setQPrep={setQPrep}
+          qTime={qTime}
+          setQTime={setQTime}
+          qSleep={qSleep}
+          setQSleep={setQSleep}
+          qStress={qStress}
+          setQStress={setQStress}
+          qHrv={qHrv}
+          setQHrv={setQHrv}
+          logSaved={logSaved}
+          onSubmit={logMeal}
+          onUseNow={useNow}
+        />
+      ) : null}
+      {activeTab === "history" ? (
+        <HistoryPanel
+          entries={entries}
+          openId={openId}
+          onOpenIdChange={setOpenId}
+          editingId={editingId}
+          onEditingIdChange={setEditingId}
+          editDraft={editDraft}
+          onEditDraftChange={setEditDraft}
+          onSaveResponse={(saved) => {
+            setEntries((prev) =>
+              prev.map((e) => (e.id === saved.id ? saved : e)),
+            );
+            toast.success(
+              "Response saved",
+              `${saved.foods.slice(0, 60)}${saved.foods.length > 60 ? "…" : ""}`,
+            );
+          }}
+          onDeleteEntry={(id) => {
+            setEntries((prev) => prev.filter((e) => e.id !== id));
+            toast.warn("Entry deleted");
+          }}
+        />
+      ) : null}
+      {activeTab === "insights" ? (
+        <InsightsPanel entries={entries} done={completed} />
+      ) : null}
+      {activeTab === "export" ? <ExportPanel entries={entries} /> : null}
+    </AppShell>
   );
 }
