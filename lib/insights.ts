@@ -269,92 +269,9 @@ function topCount(values: string[]): [string, number][] {
   return [...m.entries()].sort((a, b) => b[1] - a[1]);
 }
 
-export interface PhaseProgressItem {
-  weekId: string;
-  title: string;
-  range: string;
-  total: number;
-  done: number;
-  pct: number;
-  current?: boolean;
-}
-
-export interface ProtocolDayMeta {
-  weekId: string;
-  dayIndex: number;
-  totalDays: number;
-  food: string;
-  label: string;
-  weekTitle: string;
-}
-
-type WeekLite = {
-  id: string;
-  title: string;
-  days: {
-    id: string;
-    label: string;
-    food: string;
-    current?: boolean;
-    defaultDone?: boolean;
-  }[];
-};
-
-const isDone = (d: WeekLite["days"][number], progress: Record<string, boolean>) =>
-  progress[d.id] ?? Boolean(d.defaultDone);
-
-export function findCurrentProtocolDay(
-  weeks: WeekLite[],
-  progress: Record<string, boolean>,
-): ProtocolDayMeta | null {
-  for (const week of weeks) {
-    const totalDays = week.days.length;
-    const currentIdx = week.days.findIndex((d) => d.current);
-    if (currentIdx >= 0) {
-      const day = week.days[currentIdx];
-      return {
-        weekId: week.id,
-        dayIndex: currentIdx,
-        totalDays,
-        food: day.food,
-        label: day.label,
-        weekTitle: week.title,
-      };
-    }
-  }
-  for (const week of weeks) {
-    const idx = week.days.findIndex((d) => !isDone(d, progress));
-    if (idx >= 0) {
-      const day = week.days[idx];
-      return {
-        weekId: week.id,
-        dayIndex: idx,
-        totalDays: week.days.length,
-        food: day.food,
-        label: day.label,
-        weekTitle: week.title,
-      };
-    }
-  }
-  return null;
-}
-
-export function buildPhaseProgress(
-  weeks: WeekLite[],
-  progress: Record<string, boolean>,
-): PhaseProgressItem[] {
-  return weeks.map((week) => {
-    const total = week.days.length;
-    const done = week.days.filter((d) => isDone(d, progress)).length;
-    const current = week.days.some((d) => d.current);
-    return {
-      weekId: week.id,
-      title: week.title,
-      range: (week as unknown as { range: string }).range ?? "",
-      total,
-      done,
-      pct: total ? done / total : 0,
-      current,
-    };
-  });
-}
+export type { PhaseProgressItem, ProtocolDayMeta } from "./protocol";
+export {
+  buildPhaseProgress,
+  countProtocolDays,
+  findCurrentProtocolDay,
+} from "./protocol";

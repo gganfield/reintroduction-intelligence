@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   BookText,
   Compass,
@@ -12,9 +12,9 @@ import {
 } from "lucide-react";
 import type { Entry, TabId } from "@/lib/types";
 import { PROGRAM_PHASES, PROTOCOL_WEEKS } from "@/lib/data";
+import { findCurrentProtocolDay } from "@/lib/protocol";
 import {
-  loadEntries,
-  loadProtocolProgress,
+  hydrateAppState,
   saveEntries,
   saveProtocolProgress,
 } from "@/lib/storage";
@@ -48,8 +48,9 @@ function Inner() {
     () => new Set(["phase-1-reintro"]),
   );
   const [openProtocolWeeks, setOpenProtocolWeeks] = useState<Set<string>>(
-    () => new Set(PROTOCOL_WEEKS.filter((w) => w.defaultOpen).map((w) => w.id)),
+    () => new Set(["root-vegetables"]),
   );
+  const openedCurrentWeek = useRef(false);
 
   const [openId, setOpenId] = useState<number | null>(null);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -69,11 +70,26 @@ function Inner() {
 
   useEffect(() => {
     /* eslint-disable react-hooks/set-state-in-effect -- mount-only localStorage hydration */
-    setEntries(loadEntries());
-    setProgress(loadProtocolProgress());
+    const { entries: loadedEntries, progress: loadedProgress, didBootstrap } =
+      hydrateAppState();
+    setEntries(loadedEntries);
+    setProgress(loadedProgress);
     setQDate(todayString());
+    const current = findCurrentProtocolDay(PROTOCOL_WEEKS, loadedProgress);
+    if (current?.globalDay) setQDay(String(current.globalDay));
     setHydrated(true);
+    if (didBootstrap) {
+      if (current?.food) {
+        setQFoods(current.food);
+        if (current.weekId === "root-vegetables") setQCategory("Root Vegetables");
+      }
+      toast.success(
+        "Caught up to Day 36",
+        "Days 1–35 marked cleared in protocol and history. Sweet potato is today.",
+      );
+    }
     /* eslint-enable react-hooks/set-state-in-effect */
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-only hydration
   }, []);
 
   useEffect(() => {
@@ -85,6 +101,22 @@ function Inner() {
     if (!hydrated) return;
     saveProtocolProgress(progress);
   }, [progress, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated || openedCurrentWeek.current) return;
+    const current = findCurrentProtocolDay(PROTOCOL_WEEKS, progress);
+    if (current) {
+      setOpenProtocolWeeks(new Set([current.weekId]));
+      openedCurrentWeek.current = true;
+    }
+  }, [hydrated, progress]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    const current = findCurrentProtocolDay(PROTOCOL_WEEKS, progress);
+    if (!current?.globalDay) return;
+    if (!qDay) setQDay(String(current.globalDay));
+  }, [hydrated, progress, qDay]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -141,11 +173,15 @@ function Inner() {
 
   const logMeal = () => {
     if (!qFoods.trim() || !qCategory || !qFat || !qTime) return;
+    const current = findCurrentProtocolDay(PROTOCOL_WEEKS, progress);
+    const phase1Day =
+      qDay.trim() ||
+      (current?.globalDay ? String(current.globalDay) : "");
     setEntries((prev) => [
       {
         id: Date.now(),
         date: qDate || todayString(),
-        phase1Day: qDay,
+        phase1Day,
         foods: qFoods.trim(),
         category: qCategory,
         prepMethod: qPrep,
@@ -170,7 +206,8 @@ function Inner() {
     ]);
     setQFoods("");
     setQPrep("");
-    setQDay("");
+    if (current?.globalDay) setQDay(String(current.globalDay));
+    else setQDay("");
     setQTime("");
     setLogSaved(true);
     toast.success(

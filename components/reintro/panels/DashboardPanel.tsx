@@ -12,12 +12,11 @@ import type { Entry, ProgramPhase, ProtocolWeek } from "@/lib/types";
 import {
   buildBodyTrend,
   buildHeatmap,
-  buildPhaseProgress,
   computeStreak,
-  findCurrentProtocolDay,
   summarizeCategories,
   topHighlights,
 } from "@/lib/insights";
+import { countProtocolDays, findCurrentProtocolDay } from "@/lib/protocol";
 import { todayString } from "@/lib/utils";
 import { TodayHero } from "../widgets/TodayHero";
 import { StatTile } from "../ui/StatTile";
@@ -66,10 +65,7 @@ export function DashboardPanel({
   const categoryRollups = summarizeCategories(entries);
   const highlights = topHighlights(entries);
   const current = findCurrentProtocolDay(weeks, progress);
-  const phaseProgress = buildPhaseProgress(weeks, progress);
-
-  const totalDays = phaseProgress.reduce((s, p) => s + p.total, 0);
-  const doneDays = phaseProgress.reduce((s, p) => s + p.done, 0);
+  const { total: totalDays, done: doneDays } = countProtocolDays(weeks, progress);
   const protocolPct = totalDays === 0 ? 0 : doneDays / totalDays;
 
   const recentSpark = heatmap.slice(-14).map((b) => b.count);

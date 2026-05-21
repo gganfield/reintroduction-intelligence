@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRight, ChevronRight, Sparkles, Utensils } from "lucide-react";
-import type { ProtocolDayMeta } from "@/lib/insights";
+import type { ProtocolDayMeta } from "@/lib/protocol";
 import { Button } from "../ui/Button";
 import { Pill } from "../ui/Pill";
 import { ProgressRing } from "../ui/ProgressRing";
@@ -30,8 +30,8 @@ export function TodayHero({
     ? `${current.weekTitle} · ${current.label}`
     : "Phase 1 protocol awaits";
 
-  const phasePct = current
-    ? (current.dayIndex + 1) / Math.max(1, current.totalDays)
+  const phasePct = current?.globalDay
+    ? current.globalDay / 110
     : 0;
 
   return (
@@ -96,10 +96,10 @@ export function TodayHero({
                 Day
               </div>
               <div className="tnum font-display text-3xl text-amber-300 leading-none mt-1">
-                {current ? current.dayIndex + 1 : "—"}
+                {current?.globalDay ?? "—"}
               </div>
               <div className="text-[10px] text-ink-tertiary mt-1">
-                of {current?.totalDays ?? "—"}
+                of 110
               </div>
             </div>
           </ProgressRing>

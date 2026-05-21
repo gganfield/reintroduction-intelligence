@@ -11,6 +11,7 @@ import {
   ShieldAlert,
   Target,
 } from "lucide-react";
+import { isProtocolDayDone, findCurrentProtocolDay } from "@/lib/protocol";
 import type { ProtocolDay, ProtocolWeek } from "@/lib/types";
 import { Card, CardHeader } from "../ui/Card";
 import { Pill } from "../ui/Pill";
@@ -19,10 +20,6 @@ import { cn } from "@/lib/cn";
 import { Button } from "../ui/Button";
 
 type Progress = Record<string, boolean>;
-
-function isDayDone(day: ProtocolDay, progress: Progress) {
-  return progress[day.id] ?? Boolean(day.defaultDone);
-}
 
 type Props = {
   weeks: ProtocolWeek[];
@@ -41,9 +38,11 @@ export function ProtocolPanel({
   onSetWeekDone,
   onToggleDay,
 }: Props) {
+  const currentMeta = findCurrentProtocolDay(weeks, progress);
+
   const stats = weeks.reduce(
     (acc, week) => {
-      const done = week.days.filter((d) => isDayDone(d, progress)).length;
+      const done = week.days.filter((d) => isProtocolDayDone(d, progress)).length;
       acc.total += week.days.length;
       acc.done += done;
       acc.weeksDone += done === week.days.length ? 1 : 0;
@@ -93,11 +92,12 @@ export function ProtocolPanel({
 
       <div className="space-y-3">
         {weeks.map((week) => {
-          const doneCount = week.days.filter((d) => isDayDone(d, progress))
-            .length;
+          const doneCount = week.days.filter((d) =>
+            isProtocolDayDone(d, progress),
+          ).length;
           const checked = doneCount === week.days.length;
           const open = openWeekIds.has(week.id);
-          const current = week.days.some((d) => d.current);
+          const current = currentMeta?.weekId === week.id;
           const weekPct = doneCount / Math.max(1, week.days.length);
           return (
             <article
@@ -176,7 +176,8 @@ export function ProtocolPanel({
                       className="absolute left-2 top-2 bottom-2 w-px bg-gradient-to-b from-white/15 via-white/5 to-transparent"
                     />
                     {week.days.map((day) => {
-                      const done = isDayDone(day, progress);
+                      const done = isProtocolDayDone(day, progress);
+                      const isToday = currentMeta?.dayId === day.id;
                       return (
                         <li
                           key={day.id}
@@ -187,7 +188,7 @@ export function ProtocolPanel({
                               "absolute left-[-22px] top-3 grid h-4 w-4 place-items-center rounded-full ring-2 ring-[color:var(--color-canvas)] transition-all",
                               done
                                 ? "bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)]"
-                                : day.current
+                                : isToday
                                   ? "bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.6)] pulse-glow"
                                   : "bg-white/10",
                             )}
@@ -208,7 +209,7 @@ export function ProtocolPanel({
                                 <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-ink-tertiary">
                                   {day.label}
                                 </span>
-                                {day.current ? (
+                                {isToday ? (
                                   <Pill tone="accent" size="sm">
                                     Today
                                   </Pill>
@@ -219,7 +220,7 @@ export function ProtocolPanel({
                                   "text-[14px] leading-snug mt-0.5",
                                   done
                                     ? "text-ink-tertiary line-through decoration-emerald-400/40"
-                                    : day.current
+                                    : isToday
                                       ? "text-amber-100"
                                       : "text-ink-primary",
                                 )}
